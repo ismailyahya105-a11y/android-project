@@ -11,11 +11,15 @@ import java.util.concurrent.TimeUnit
 object ApiConfig {
     const val BASE_URL = "https://lapordesafinal-production.up.railway.app/api/"
 
+    var currentToken: String? = null
+
     private val moshi = Moshi.Builder()
         .add(KotlinJsonAdapterFactory())
         .build()
 
     fun getApiService(token: String? = null): ApiService {
+        val effectiveToken = token ?: currentToken
+
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
@@ -25,21 +29,13 @@ object ApiConfig {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
 
-        if (!token.isNullOrEmpty()) {
-            clientBuilder.addInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .addHeader("Authorization", "Bearer $token")
-                    .addHeader("Accept", "application/json")
-                    .build()
-                chain.proceed(request)
+        clientBuilder.addInterceptor { chain ->
+            val requestBuilder = chain.request().newBuilder()
+                .addHeader("Accept", "application/json")
+            if (!effectiveToken.isNullOrEmpty()) {
+                requestBuilder.addHeader("Authorization", "Bearer $effectiveToken")
             }
-        } else {
-            clientBuilder.addInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .addHeader("Accept", "application/json")
-                    .build()
-                chain.proceed(request)
-            }
+            chain.proceed(requestBuilder.build())
         }
 
         val retrofit = Retrofit.Builder()

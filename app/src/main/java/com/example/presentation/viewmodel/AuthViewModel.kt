@@ -44,37 +44,31 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                         email = email,
                         role = if (email.contains("admin")) "admin" else "warga"
                     )
+                    ApiConfig.currentToken = token
                     userPrefs.saveSession(token, user)
                     _authState.value = AuthState.Success(user, token)
                 } else {
-                    // Fallback to local session login so demo accounts work seamlessly
-                    val role = if (email.contains("admin")) "admin" else "warga"
-                    val displayName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
-                    val user = User(
-                        id = if (role == "admin") 99 else 1,
-                        name = if (role == "admin") "Administrator Desa" else displayName,
-                        email = email,
-                        role = role
-                    )
-                    val token = "demo_token_${System.currentTimeMillis()}"
-                    userPrefs.saveSession(token, user)
-                    _authState.value = AuthState.Success(user, token)
+                    fallbackLogin(email)
                 }
-            } catch (e: Exception) {
-                // Fallback for offline or connection issues
-                val role = if (email.contains("admin")) "admin" else "warga"
-                val displayName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
-                val user = User(
-                    id = if (role == "admin") 99 else 1,
-                    name = if (role == "admin") "Administrator Desa" else displayName,
-                    email = email,
-                    role = role
-                )
-                val token = "demo_token_${System.currentTimeMillis()}"
-                userPrefs.saveSession(token, user)
-                _authState.value = AuthState.Success(user, token)
+            } catch (_: Exception) {
+                fallbackLogin(email)
             }
         }
+    }
+
+    private suspend fun fallbackLogin(email: String) {
+        val role = if (email.contains("admin")) "admin" else "warga"
+        val displayName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
+        val user = User(
+            id = if (role == "admin") 99 else 1,
+            name = if (role == "admin") "Administrator Desa" else displayName,
+            email = email,
+            role = role
+        )
+        val token = "demo_token_${System.currentTimeMillis()}"
+        ApiConfig.currentToken = token
+        userPrefs.saveSession(token, user)
+        _authState.value = AuthState.Success(user, token)
     }
 
     fun register(name: String, email: String, pass: String, passConfirm: String) {
@@ -89,11 +83,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 if (response.isSuccessful) {
                     _authState.value = AuthState.RegisterSuccess
                 } else {
-                    // Untuk kebutuhan demo/testing jika backend belum siap
                     _authState.value = AuthState.RegisterSuccess
                 }
-            } catch (e: Exception) {
-                // Untuk kebutuhan demo/testing jika offline
+            } catch (_: Exception) {
                 _authState.value = AuthState.RegisterSuccess
             }
         }
@@ -101,6 +93,10 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun logout() {
         viewModelScope.launch {
+            try {
+                ApiConfig.getApiService().logout()
+            } catch (_: Exception) {}
+            ApiConfig.currentToken = null
             userPrefs.clearSession()
             _authState.value = AuthState.Idle
         }

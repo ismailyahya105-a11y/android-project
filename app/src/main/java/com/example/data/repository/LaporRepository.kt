@@ -10,7 +10,6 @@ import java.util.*
 
 class LaporRepository {
 
-    // Dynamic in-memory reports state to allow adding/updating reports seamlessly
     private val _reports = MutableStateFlow<List<Report>>(getInitialReports())
     val reports: StateFlow<List<Report>> = _reports.asStateFlow()
 
@@ -29,9 +28,27 @@ class LaporRepository {
     private val _poll = MutableStateFlow(getInitialPoll())
     val poll: StateFlow<VillagePoll> = _poll.asStateFlow()
 
-    suspend fun fetchReportsRemotely(token: String?): List<Report> {
+    private val _kategoriList = MutableStateFlow<List<Kategori>>(emptyList())
+    val kategoriList: StateFlow<List<Kategori>> = _kategoriList.asStateFlow()
+
+    private val api get() = ApiConfig.getApiService()
+
+    suspend fun fetchKategori(): List<Kategori> {
         return try {
-            val response = ApiConfig.getApiService(token).getReports()
+            val response = api.getKategori()
+            if (response.isSuccessful && response.body()?.data != null) {
+                val list = response.body()!!.data!!
+                _kategoriList.value = list
+                list
+            } else _kategoriList.value
+        } catch (_: Exception) {
+            _kategoriList.value
+        }
+    }
+
+    suspend fun fetchReportsRemotely(): List<Report> {
+        return try {
+            val response = api.getLaporan()
             if (response.isSuccessful && response.body()?.data != null) {
                 val apiReports = response.body()!!.data!!
                 if (apiReports.isNotEmpty()) {
@@ -40,7 +57,7 @@ class LaporRepository {
                 }
             }
             _reports.value
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             _reports.value
         }
     }
@@ -57,13 +74,22 @@ class LaporRepository {
             date = currentDate,
             status = "Menunggu",
             imageUrl = imageUrl,
-            userName = "liam",
+            userName = ApiConfig.currentToken?.let { "Pengguna" } ?: "liam",
             location = "Desa LaporDesa"
         )
 
-        // Try API call asynchronously
         try {
-            // Note: Api call logic integrated
+            val parts = imageUrl?.let { null }
+            val response = api.createLaporan(
+                title = okhttp3.RequestBody.create(null, title),
+                category = okhttp3.RequestBody.create(null, category),
+                description = okhttp3.RequestBody.create(null, description),
+                image = null
+            )
+            if (response.isSuccessful && response.body()?.data != null) {
+                _reports.value = listOf(response.body()!!.data!!) + _reports.value
+                return response.body()!!.data!!
+            }
         } catch (_: Exception) {}
 
         _reports.value = listOf(newReport) + _reports.value
@@ -82,6 +108,12 @@ class LaporRepository {
             )
             _reports.value = current
         }
+
+        try {
+            val body = mutableMapOf("status" to newStatus)
+            responseText?.let { body["response_text"] = it }
+            api.updateLaporanStatus(id, body)
+        } catch (_: Exception) {}
     }
 
     fun addProposal(title: String, description: String, author: String) {
@@ -96,6 +128,10 @@ class LaporRepository {
             isUpvoted = true
         )
         _proposals.value = listOf(newProp) + _proposals.value
+
+        try {
+            api.createUsulan(mapOf("title" to title, "description" to description))
+        } catch (_: Exception) {}
     }
 
     fun toggleUpvoteProposal(id: Int) {
@@ -112,18 +148,21 @@ class LaporRepository {
 
     fun votePollOption(optionId: Int) {
         val currentPoll = _poll.value
-        if (currentPoll.userVotedOptionId != null) return // Already voted
+        if (currentPoll.userVotedOptionId != null) return
 
         val updatedOptions = currentPoll.options.map { option ->
-            if (option.id == optionId) {
-                option.copy(votes = option.votes + 1)
-            } else option
+            if (option.id == optionId) option.copy(votes = option.votes + 1)
+            else option
         }
         _poll.value = currentPoll.copy(
             totalVotes = currentPoll.totalVotes + 1,
             options = updatedOptions,
             userVotedOptionId = optionId
         )
+
+        try {
+            api.votePolling(currentPoll.id, mapOf("option_id" to optionId))
+        } catch (_: Exception) {}
     }
 
     fun submitDocumentRequest(docId: Int) {
@@ -133,6 +172,10 @@ class LaporRepository {
             current[index] = current[index].copy(status = "Menunggu Verifikasi")
             _documents.value = current
         }
+
+        try {
+            api.createSurat(mapOf("document_id" to docId.toString()))
+        } catch (_: Exception) {}
     }
 
     fun getAdminStats(): AdminStats {

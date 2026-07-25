@@ -14,8 +14,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -48,7 +50,6 @@ fun DashboardWargaScreen(
             .fillMaxSize()
             .background(AppBackground)
     ) {
-        // Top Bar Header
         LaporDesaHeader(
             userName = user.name,
             userRole = user.role,
@@ -63,27 +64,36 @@ fun DashboardWargaScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // Welcome Card with Hero Image background
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(elevation = 3.dp, shape = RoundedCornerShape(20.dp)),
+                    .shadow(elevation = 4.dp, shape = RoundedCornerShape(20.dp)),
                 shape = RoundedCornerShape(20.dp),
                 color = DarkGreen
             ) {
-                Box(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    // Optional background banner image
-                    Image(
-                        painter = painterResource(id = R.drawable.img_hero_village_1784896872855),
-                        contentDescription = "Village Hero",
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(180.dp),
-                        contentScale = ContentScale.Crop,
-                        alpha = 0.25f
-                    )
+                            .height(196.dp)
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    colors = listOf(
+                                        DarkGreenGradientStart,
+                                        DarkGreenGradientEnd
+                                    )
+                                )
+                            )
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.img_hero_village_1784896872855),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .alpha(0.15f),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
 
                     Column(
                         modifier = Modifier.padding(20.dp)
@@ -96,11 +106,11 @@ fun DashboardWargaScreen(
                             letterSpacing = 1.sp
                         )
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
-                            text = "Selamat datang, ${user.name}!",
-                            fontSize = 22.sp,
+                            text = "Halo, ${user.name}!",
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White
                         )
@@ -120,7 +130,7 @@ fun DashboardWargaScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = "Add",
+                                contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -138,17 +148,15 @@ fun DashboardWargaScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Stat Cards Title
             Text(
                 text = "Statistik Laporan Saya",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = TextDark
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Stat Cards Row 1
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -176,7 +184,6 @@ fun DashboardWargaScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Stat Cards Row 2
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -204,14 +211,12 @@ fun DashboardWargaScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 9 Grid Menu
             QuickMenuGrid(
                 onMenuItemClick = { route -> onNavigate(route) }
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Recent Reports Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -222,7 +227,7 @@ fun DashboardWargaScreen(
                         text = "Laporan Terbaru",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = TextDark
                     )
                     Text(
                         text = "Preview laporan yang telah Anda ajukan",
@@ -244,7 +249,7 @@ fun DashboardWargaScreen(
                     Spacer(modifier = Modifier.width(4.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "All",
+                        contentDescription = null,
                         tint = PrimaryGreen,
                         modifier = Modifier.size(16.dp)
                     )
@@ -253,7 +258,6 @@ fun DashboardWargaScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Recent Reports List
             if (reports.isEmpty()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -266,7 +270,7 @@ fun DashboardWargaScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Inbox,
-                            contentDescription = "Empty",
+                            contentDescription = null,
                             tint = TextMuted,
                             modifier = Modifier.size(48.dp)
                         )

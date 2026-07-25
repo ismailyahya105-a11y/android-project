@@ -2,6 +2,7 @@ package com.example.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.api.ApiConfig
 import com.example.data.model.Report
 import com.example.data.repository.LaporRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,16 @@ class ReportViewModel(
 
     private val _createState = MutableStateFlow<Boolean?>(null)
     val createState: StateFlow<Boolean?> = _createState.asStateFlow()
+
+    init {
+        fetchLaporan()
+    }
+
+    private fun fetchLaporan() {
+        viewModelScope.launch {
+            repository.fetchReportsRemotely()
+        }
+    }
 
     fun setFilter(filter: String) {
         _selectedFilter.value = filter

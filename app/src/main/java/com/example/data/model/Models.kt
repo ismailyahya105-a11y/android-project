@@ -8,7 +8,7 @@ data class User(
     val id: Int = 1,
     val name: String = "liam",
     val email: String = "liam@lapordesa.id",
-    val role: String = "warga", // "warga" or "admin"
+    val role: String = "warga",
     @Json(name = "created_at") val createdAt: String? = null
 )
 
@@ -43,13 +43,38 @@ data class RegisterResponse(
 )
 
 @JsonClass(generateAdapter = true)
+data class ProfileResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: User? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class BaseResponse(
+    val success: Boolean = true,
+    val message: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class Kategori(
+    val id: Int,
+    val nama: String
+)
+
+@JsonClass(generateAdapter = true)
+data class KategoriResponse(
+    val success: Boolean = true,
+    val data: List<Kategori>? = null
+)
+
+@JsonClass(generateAdapter = true)
 data class Report(
     val id: Int,
     val title: String,
     val category: String,
     val description: String,
     val date: String,
-    val status: String, // "Menunggu", "Diproses", "Selesai", "Ditolak"
+    val status: String,
     @Json(name = "image_url") val imageUrl: String? = null,
     val location: String? = "Desa LaporDesa",
     @Json(name = "user_name") val userName: String? = "Warga Desa",
@@ -82,12 +107,26 @@ data class VillageNews(
 )
 
 @JsonClass(generateAdapter = true)
+data class InformasiResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: List<VillageNews>? = null
+)
+
+@JsonClass(generateAdapter = true)
 data class VillageDocument(
     val id: Int,
     val title: String,
     val description: String,
     val requirement: String,
     val status: String? = "Siap Diajukan"
+)
+
+@JsonClass(generateAdapter = true)
+data class SuratResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: List<VillageDocument>? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -102,6 +141,13 @@ data class MarketProduct(
 )
 
 @JsonClass(generateAdapter = true)
+data class PasarResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: List<MarketProduct>? = null
+)
+
+@JsonClass(generateAdapter = true)
 data class VillageProposal(
     val id: Int,
     val title: String,
@@ -113,9 +159,16 @@ data class VillageProposal(
 )
 
 @JsonClass(generateAdapter = true)
+data class UsulanResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: List<VillageProposal>? = null
+)
+
+@JsonClass(generateAdapter = true)
 data class VillagePollOption(
     val id: Int,
-    val optionText: String,
+    @Json(name = "option_text") val optionText: String,
     val votes: Int
 )
 
@@ -123,20 +176,50 @@ data class VillagePollOption(
 data class VillagePoll(
     val id: Int,
     val question: String,
-    val totalVotes: Int,
+    @Json(name = "total_votes") val totalVotes: Int,
     val options: List<VillagePollOption>,
-    val userVotedOptionId: Int? = null
+    @Json(name = "user_voted_option_id") val userVotedOptionId: Int? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class PollingResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: VillagePoll? = null
 )
 
 @JsonClass(generateAdapter = true)
 data class MapFacility(
     val id: Int,
     val name: String,
-    val category: String, // "Pemerintahan", "Kesehatan", "Keamanan", "Pendidikan", "Fasilitas Umum"
+    val category: String,
     val address: String,
     val latitude: Double,
     val longitude: Double,
     val description: String
+)
+
+@JsonClass(generateAdapter = true)
+data class PetaDesaResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: List<MapFacility>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class Darurat(
+    val id: Int,
+    val title: String,
+    val description: String,
+    val status: String? = "Aktif",
+    @Json(name = "created_at") val createdAt: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class DaruratResponse(
+    val success: Boolean = true,
+    val message: String? = null,
+    val data: List<Darurat>? = null
 )
 
 @JsonClass(generateAdapter = true)

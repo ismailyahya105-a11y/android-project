@@ -18,35 +18,82 @@ interface ApiService {
         @Body request: RegisterRequest
     ): Response<RegisterResponse>
 
-    @GET("reports")
-    suspend fun getReports(): Response<ReportResponse>
+    @POST("logout")
+    suspend fun logout(): Response<BaseResponse>
 
-    @GET("reports/{id}")
-    suspend fun getReportDetail(
+    @GET("profile")
+    suspend fun getProfile(): Response<ProfileResponse>
+
+    @GET("laporan")
+    suspend fun getLaporan(): Response<ReportResponse>
+
+    @GET("laporan/{id}")
+    suspend fun getLaporanDetail(
         @Path("id") id: Int
     ): Response<SingleReportResponse>
 
     @Multipart
-    @POST("reports")
-    suspend fun createReport(
+    @POST("laporan")
+    suspend fun createLaporan(
         @Part("title") title: RequestBody,
         @Part("category") category: RequestBody,
         @Part("description") description: RequestBody,
         @Part image: MultipartBody.Part?
     ): Response<SingleReportResponse>
 
-    @PUT("admin/reports/{id}/status")
-    suspend fun updateReportStatus(
+    @PUT("laporan/{id}/status")
+    suspend fun updateLaporanStatus(
         @Path("id") id: Int,
         @Body body: Map<String, String>
     ): Response<SingleReportResponse>
 
-    @GET("news")
-    suspend fun getNews(): Response<List<VillageNews>>
+    @GET("kategori")
+    suspend fun getKategori(): Response<KategoriResponse>
 
-    @GET("documents")
-    suspend fun getDocuments(): Response<List<VillageDocument>>
+    @GET("informasi")
+    suspend fun getInformasi(): Response<InformasiResponse>
 
-    @GET("admin/stats")
-    suspend fun getAdminStats(): Response<AdminStats>
+    @GET("surat")
+    suspend fun getSurat(): Response<SuratResponse>
+
+    @POST("surat")
+    suspend fun createSurat(
+        @Body body: Map<String, String>
+    ): Response<BaseResponse>
+
+    @POST("tanggapan")
+    suspend fun createTanggapan(
+        @Body body: Map<String, String>
+    ): Response<BaseResponse>
+
+    @GET("pasar")
+    suspend fun getPasar(): Response<PasarResponse>
+
+    @GET("peta-desa")
+    suspend fun getPetaDesa(): Response<PetaDesaResponse>
+
+    @GET("polling")
+    suspend fun getPolling(): Response<PollingResponse>
+
+    @POST("polling/{id}/vote")
+    suspend fun votePolling(
+        @Path("id") id: Int,
+        @Body body: Map<String, Int>
+    ): Response<BaseResponse>
+
+    @GET("usulan")
+    suspend fun getUsulan(): Response<UsulanResponse>
+
+    @POST("usulan")
+    suspend fun createUsulan(
+        @Body body: Map<String, String>
+    ): Response<BaseResponse>
+
+    @GET("darurat")
+    suspend fun getDarurat(): Response<DaruratResponse>
+
+    @POST("darurat")
+    suspend fun createDarurat(
+        @Body body: Map<String, String>
+    ): Response<BaseResponse>
 }
