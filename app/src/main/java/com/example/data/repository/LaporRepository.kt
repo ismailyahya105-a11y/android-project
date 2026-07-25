@@ -2,9 +2,12 @@ package com.example.data.repository
 
 import com.example.data.api.ApiConfig
 import com.example.data.model.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -109,11 +112,13 @@ class LaporRepository {
             _reports.value = current
         }
 
-        try {
-            val body = mutableMapOf("status" to newStatus)
-            responseText?.let { body["response_text"] = it }
-            api.updateLaporanStatus(id, body)
-        } catch (_: Exception) {}
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val body = mutableMapOf("status" to newStatus)
+                responseText?.let { body["response_text"] = it }
+                api.updateLaporanStatus(id, body)
+            } catch (_: Exception) {}
+        }
     }
 
     fun addProposal(title: String, description: String, author: String) {
@@ -128,10 +133,6 @@ class LaporRepository {
             isUpvoted = true
         )
         _proposals.value = listOf(newProp) + _proposals.value
-
-        try {
-            api.createUsulan(mapOf("title" to title, "description" to description))
-        } catch (_: Exception) {}
     }
 
     fun toggleUpvoteProposal(id: Int) {
@@ -159,10 +160,6 @@ class LaporRepository {
             options = updatedOptions,
             userVotedOptionId = optionId
         )
-
-        try {
-            api.votePolling(currentPoll.id, mapOf("option_id" to optionId))
-        } catch (_: Exception) {}
     }
 
     fun submitDocumentRequest(docId: Int) {
@@ -172,10 +169,6 @@ class LaporRepository {
             current[index] = current[index].copy(status = "Menunggu Verifikasi")
             _documents.value = current
         }
-
-        try {
-            api.createSurat(mapOf("document_id" to docId.toString()))
-        } catch (_: Exception) {}
     }
 
     fun getAdminStats(): AdminStats {
