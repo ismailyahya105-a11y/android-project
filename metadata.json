@@ -1,0 +1,6 @@
+{
+  "name": "LaporDesa Mobile",
+  "description": "Smart Village Digital Complaint & Service System for LaporDesa",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
